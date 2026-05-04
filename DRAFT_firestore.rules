@@ -1,0 +1,62 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helper functions
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // Shift validation
+    function isValidShift(data) {
+      return data.keys().hasAll(['date', 'startTime', 'endTime', 'breakMinutes', 'type', 'userId']) 
+        && data.date is string && data.date.size() <= 64
+        && data.startTime is string && data.startTime.size() <= 10
+        && data.endTime is string && data.endTime.size() <= 10
+        && data.breakMinutes is number && data.breakMinutes >= 0
+        && data.type in ['normal', 'alistamiento', 'nocturno', 'feriado', 'fin-de-semana']
+        && data.userId == request.auth.uid;
+    }
+
+    // UserSettings validation
+    function isValidSettings(data) {
+      return data.hourlyRate is number && data.hourlyRate >= 0
+        && data.weeklyContractHours is number && data.weeklyContractHours >= 0
+        && data.currency is string && data.currency.size() <= 10;
+    }
+
+    match /users/{userId} {
+      match /shifts/{shiftId} {
+        allow list, get: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(shiftId) && isValidShift(incoming()) && incoming().createdAt == request.time;
+        allow update: if isOwner(userId) && isValidShift(incoming()) && incoming().userId == existing().userId && incoming().updatedAt == request.time;
+        allow delete: if isOwner(userId);
+      }
+
+      match /settings/current {
+        allow get: if isOwner(userId);
+        allow write: if isOwner(userId) && isValidSettings(incoming()) && incoming().updatedAt == request.time;
+      }
+    }
+  }
+}

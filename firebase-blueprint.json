@@ -1,0 +1,42 @@
+{
+  "entities": {
+    "Shift": {
+      "title": "Shift",
+      "description": "A technical work shift record",
+      "type": "object",
+      "properties": {
+        "date": { "type": "string", "format": "date" },
+        "startTime": { "type": "string" },
+        "endTime": { "type": "string" },
+        "breakMinutes": { "type": "number" },
+        "type": { "type": "string", "enum": ["normal", "alistamiento", "nocturno", "feriado", "fin-de-semana"] },
+        "notes": { "type": "string" },
+        "userId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["date", "startTime", "endTime", "breakMinutes", "type", "userId"]
+    },
+    "UserSettings": {
+      "title": "User Settings",
+      "description": "Labor configuration for a technician",
+      "type": "object",
+      "properties": {
+        "hourlyRate": { "type": "number" },
+        "weeklyContractHours": { "type": "number" },
+        "currency": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      }
+    }
+  },
+  "firestore": {
+    "/users/{userId}/shifts/{shiftId}": {
+      "schema": "Shift",
+      "description": "Collection of work shifts for a specific user"
+    },
+    "/users/{userId}/settings/current": {
+      "schema": "UserSettings",
+      "description": "User specific labor settings"
+    }
+  }
+}

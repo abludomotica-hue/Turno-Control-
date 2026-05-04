@@ -1,0 +1,40 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  
+  --color-brand-primary: #141414;
+  --color-brand-secondary: #E4E3E0;
+  --color-brand-accent: #3b82f6; /* Blue for a technical feel */
+}
+
+@layer base {
+  body {
+    @apply bg-[#E4E3E0] text-[#141414] font-sans antialiased;
+  }
+}
+
+/* Technical grid patterns */
+.tech-grid {
+  background-size: 20px 20px;
+  background-image: radial-gradient(circle, #00000010 1px, transparent 1px);
+}
+
+.data-row {
+  @apply border-b border-[#141414] transition-colors duration-200;
+}
+
+.data-row:hover {
+  @apply bg-[#141414] text-[#E4E3E0];
+}
+
+.col-header {
+  @apply font-serif italic text-[11px] opacity-50 uppercase tracking-wider;
+}
+
+.data-value {
+  @apply font-mono tracking-tighter;
+}
+
